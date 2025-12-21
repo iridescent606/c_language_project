@@ -1,0 +1,263 @@
+#include <easyx.h>
+#include <stdio.h>
+#include "data_structure.h"
+
+// 管理员数据
+struct superman misaka_mikoto, yifang, misaka_misaka;
+
+// 初始化管理员
+void init_administrators() {
+    // 御坂美琴
+    misaka_mikoto.level = 5;
+    strcpy(misaka_mikoto.name, "御坂美琴—超电磁炮");
+    strcpy(misaka_mikoto.department, "第7学区-常盘台中学");
+    strcpy(misaka_mikoto.status, "空闲");
+    
+    // 一方通行
+    yifang.level = 5;
+    strcpy(yifang.name, "一方通行");
+    strcpy(yifang.department, "第18学区-医疗研究中心");
+    strcpy(yifang.status, "离线");
+    
+    // 最后之作
+    misaka_misaka.level = 0;
+    strcpy(misaka_misaka.name, "御坂御坂—最后之作");
+    strcpy(misaka_misaka.department, "第18学区-医疗研究中心");
+    strcpy(misaka_misaka.status, "离线");
+}
+
+// 绘制御坂妹妹信息框
+void draw_sister_simple(int x, int y, struct people mis) {
+    // 简化的绘制，只显示编号和状态
+    setfillcolor(RGB(240, 240, 240));
+    solidrectangle(x, y, x + 80, y + 60);
+    
+    settextcolor(BLACK);
+    settextstyle(12, 0, "宋体");
+    char number[20];
+    sprintf(number, "No.%05d", mis.number);
+    outtextxy(x + 10, y + 10, number);
+    
+    // 状态颜色
+    COLORREF statusColor;
+    if (strcmp(mis.status, "任务中") == 0)
+        statusColor = RGB(255, 0, 0);
+    else if (strcmp(mis.status, "空闲") == 0)
+        statusColor = RGB(0, 200, 0);
+    else
+        statusColor = RGB(150, 150, 150);
+    
+    setfillcolor(statusColor);
+    fillellipse(x + 35, y + 40, x + 45, y + 50);
+}
+
+// 绘制管理员信息框
+void draw_administrator_simple(int x, int y, struct superman person) {
+    setfillcolor(RGB(240, 248, 255));
+    solidrectangle(x, y, x + 200, y + 120);
+    
+    settextcolor(BLUE);
+    settextstyle(16, 0, "微软雅黑");
+    outtextxy(x + 10, y + 10, person.name);
+    
+    settextcolor(BLACK);
+    settextstyle(14, 0, "宋体");
+    char level[20];
+    sprintf(level, "等级: LV.%d", person.level);
+    outtextxy(x + 10, y + 40, level);
+    outtextxy(x + 10, y + 70, person.department);
+}
+
+// 第三天的场景状态
+typedef enum {
+    scene_menu,
+    scene_query_menu,
+    scene_query_admin,
+    scene_query_sisters,
+    scene_exit
+} scenestate;
+
+scenestate currentscene = scene_menu;
+IMAGE img_bk, img_button;
+
+// 初始化第三天
+void init_day3() {
+    // 加载资源
+    loadimage(&img_bk, "./picture/bk.png");
+    loadimage(&img_button, "./picture/button.png");
+    
+    // 初始化数据
+    misaka_init();
+    init_administrators();
+    
+    printf("第三天：查询系统开发完成\n");
+}
+
+// 绘制主菜单
+void draw_menu_day3() {
+    putimage(0, 0, &img_bk);
+    
+    settextcolor(WHITE);
+    settextstyle(48, 0, "微软雅黑");
+    outtextxy(250, 100, "学园都市管理系统");
+    
+    settextstyle(24, 0, "宋体");
+    outtextxy(300, 200, "第三天：查询功能开发");
+    
+    // 查询按钮
+    TransparentImage(350, 300, &img_button);
+    settextcolor(BROWN);
+    outtextxy(420, 330, "查询");
+    
+    // 退出按钮
+    TransparentImage(350, 400, &img_button);
+    outtextxy(430, 430, "退出");
+}
+
+// 绘制查询菜单
+void draw_query_menu() {
+    putimage(0, 0, &img_bk);
+    
+    settextcolor(WHITE);
+    settextstyle(36, 0, "微软雅黑");
+    outtextxy(350, 100, "查询菜单");
+    
+    // 管理员查询
+    TransparentImage(300, 200, &img_button);
+    settextcolor(BROWN);
+    settextstyle(20, 0, "宋体");
+    outtextxy(340, 230, "管理员查询");
+    
+    // 御坂妹妹查询
+    TransparentImage(300, 300, &img_button);
+    outtextxy(340, 330, "御坂妹妹查询");
+    
+    // 返回按钮
+    TransparentImage(300, 400, &img_button);
+    outtextxy(370, 430, "返回");
+}
+
+// 绘制管理员查询界面
+void draw_query_admin() {
+    putimage(0, 0, &img_bk);
+    
+    settextcolor(WHITE);
+    settextstyle(36, 0, "微软雅黑");
+    outtextxy(350, 50, "管理员信息");
+    
+    // 显示三个管理员
+    draw_administrator_simple(100, 150, misaka_mikoto);
+    draw_administrator_simple(350, 150, misaka_misaka);
+    draw_administrator_simple(600, 150, yifang);
+    
+    // 返回按钮
+    TransparentImage(400, 500, &img_button);
+    settextcolor(BROWN);
+    outtextxy(450, 530, "返回");
+}
+
+// 绘制御坂妹妹查询界面
+void draw_query_sisters() {
+    putimage(0, 0, &img_bk);
+    
+    settextcolor(WHITE);
+    settextstyle(36, 0, "微软雅黑");
+    outtextxy(350, 50, "御坂妹妹列表");
+    
+    // 显示御坂妹妹网格（简化版）
+    int ct = 0;
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            if (ct < misaka_count) {
+                draw_sister_simple(100 + j * 100, 150 + i * 80, misaka[ct]);
+                ct++;
+            }
+        }
+    }
+    
+    // 显示统计
+    char stats[50];
+    sprintf(stats, "共 %d 个御坂妹妹", misaka_count);
+    settextstyle(20, 0, "宋体");
+    outtextxy(400, 600, stats);
+    
+    // 返回按钮
+    TransparentImage(400, 650, &img_button);
+    settextcolor(BROWN);
+    outtextxy(450, 680, "返回");
+}
+
+// 主循环
+int main() {
+    initgraph(900, 900);
+    init_day3();
+    
+    while (currentscene != scene_exit) {
+        BeginBatchDraw();
+        cleardevice();
+        
+        // 绘制当前场景
+        switch (currentscene) {
+            case scene_menu:
+                draw_menu_day3();
+                break;
+            case scene_query_menu:
+                draw_query_menu();
+                break;
+            case scene_query_admin:
+                draw_query_admin();
+                break;
+            case scene_query_sisters:
+                draw_query_sisters();
+                break;
+        }
+        
+        EndBatchDraw();
+        
+        // 处理交互
+        while (peekmessage(&msg, EX_MOUSE)) {
+            // 主菜单
+            if (currentscene == scene_menu) {
+                if (button(350, 300, 200, 100)) {
+                    currentscene = scene_query_menu;
+                }
+                if (button(350, 400, 200, 100)) {
+                    currentscene = scene_exit;
+                }
+            }
+            // 查询菜单
+            else if (currentscene == scene_query_menu) {
+                if (button(300, 200, 200, 100)) {
+                    currentscene = scene_query_admin;
+                }
+                if (button(300, 300, 200, 100)) {
+                    currentscene = scene_query_sisters;
+                }
+                if (button(300, 400, 200, 100)) {
+                    currentscene = scene_menu;
+                }
+            }
+            // 管理员查询
+            else if (currentscene == scene_query_admin) {
+                if (button(400, 500, 200, 100)) {
+                    currentscene = scene_query_menu;
+                }
+            }
+            // 御坂妹妹查询
+            else if (currentscene == scene_query_sisters) {
+                if (button(400, 650, 200, 100)) {
+                    currentscene = scene_query_menu;
+                }
+            }
+        }
+        
+        Sleep(50);
+    }
+    
+    // 保存数据
+    save_to_file(misaka, misaka_count);
+    closegraph();
+    
+    printf("第三天开发完成，查询功能已实现\n");
+    return 0;
+}

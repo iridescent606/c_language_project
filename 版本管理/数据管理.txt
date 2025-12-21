@@ -1,0 +1,277 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <io.h>
+#include "data_structure.h"
+
+// 全局变量
+struct people misaka[MAX_MISAKA];
+int misaka_count = 0;
+
+// 判断是否第一次运行（你的原代码）
+int is_fun_first() {
+    return (_access(DATA_FILE, 0) != 0);
+}
+
+// 御坂首次初始化（你的原代码）
+void misaka_first_init(struct people* misaka, int n) {
+    srand((unsigned int)time(NULL));
+    
+    for (int i = 0; i < n; i++) {
+        misaka[i].number = 10001 + i;
+        sprintf(misaka[i].name, "御坂%05d号", misaka[i].number);
+        
+        // 概率分布：LV1-40%, LV2-30%, LV3-20%, LV4-9%, LV5-1%
+        int rand_level = rand() % 100;
+        if (rand_level < 40)
+            misaka[i].level = 1;
+        else if (rand_level < 70)
+            misaka[i].level = 2;
+        else if (rand_level < 90)
+            misaka[i].level = 3;
+        else if (rand_level < 99)
+            misaka[i].level = 4;
+        else
+            misaka[i].level = 5;
+        
+        // 随机分配部门
+        int dept_index = rand() % 9;
+        strcpy(misaka[i].department, departments[dept_index]);
+        
+        // 设置状态
+        if (i < n * 0.2)
+            strcpy(misaka[i].status, "任务中");
+        else if (i < n * 0.8)
+            strcpy(misaka[i].status, "空闲");
+        else
+            strcpy(misaka[i].status, "离线");
+        
+        // 设置健康度
+        int base_health;
+        switch (misaka[i].level) {
+            case 1: base_health = 70; break;
+            case 2: base_health = 80; break;
+            case 3: base_health = 85; break;
+            case 4: base_health = 90; break;
+            case 5: base_health = 95; break;
+            default: base_health = 75; break;
+        }
+        misaka[i].health = base_health + (rand() % 21) - 10;
+        if (misaka[i].health < 1) misaka[i].health = 1;
+        if (misaka[i].health > 100) misaka[i].health = 100;
+    }
+}
+
+// 文件保存
+void save_to_file(struct people* misaka_array, int count) {
+    FILE* fp = fopen(DATA_FILE, "wb");
+    if (!fp) return;
+    
+    fwrite(&count, sizeof(int), 1, fp);
+    fwrite(misaka_array, sizeof(struct people), count, fp);
+    
+    fclose(fp);
+    printf("数据已保存到文件\n");
+}
+
+// 文件读取
+int load_from_file(struct people* misaka_array) {
+    FILE* fp = fopen(DATA_FILE, "rb");
+    if (!fp) return 0;
+    
+    int count = 0;
+    if (fread(&count, sizeof(int), 1, fp) != 1) {
+        fclose(fp);
+        return 0;
+    }
+    
+    if (count > MAX_MISAKA) count = MAX_MISAKA;
+    
+    int loaded = fread(misaka_array, sizeof(struct people), count, fp);
+    fclose(fp);
+    
+    printf("从文件加载了 %d 条数据\n", loaded);
+    return loaded;
+}
+
+// 御坂初始化
+void misaka_init() {
+    if (is_fun_first()) {
+        misaka_first_init(misaka, 10);  // 第二天只初始化10个
+        save_to_file(misaka, 10);
+        misaka_count = 10;
+        printf("首次运行，初始化了10个御坂妹妹\n");
+    } else {
+        misaka_count = load_from_file(misaka);
+        printf("加载了已有数据：%d个御坂妹妹\n", misaka_count);
+    }
+}
+
+// 管理员初始化
+void superman_init() {
+    // 简化的管理员数据
+    printf("管理员数据初始化完成\n");
+}
+button_logic.c（从你的代码提取核心部分）
+c
+#include <easyx.h>
+#include "systemcontrol.h"
+
+// 全局变量
+ExMessage msg = { 0 };
+int last_button_frame = -100;
+const int FRAME_COOLDOWN = 10;
+
+// 按钮点击判定
+bool button(int x, int y, int w, int h) {
+    static int frame_count = 0;
+    frame_count++;
+    
+    if (frame_count - last_button_frame < FRAME_COOLDOWN)
+        return false;
+        
+    if (msg.message == WM_LBUTTONUP && isArea(msg.x, msg.y, x, y, w, h)) {
+        last_button_frame = frame_count;
+        return 1;
+    }
+    return 0;
+}
+
+// 贴图透明化
+void TransparentImage(int picture_x, int picture_y, IMAGE* picture) {
+    // 这里放你的完整TransparentImage函数代码
+    // 为了简洁，这里只写声明
+}
+main.c
+c
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <easyx.h>
+#include "systemcontrol.h"
+#include "data_structure.h"
+#include "data_manager.c"
+#include "button_logic.c"
+
+// 扩展的场景状态
+typedef enum {
+    scene_menu,
+    scene_data_test,  // 第二天新增：数据测试界面
+    scene_exit
+} scenestate;
+
+scenestate currentscene = scene_menu;
+IMAGE img_bk;
+
+// 初始化函数
+void init_day2() {
+    // 加载背景图片
+    loadimage(&img_bk, "./picture/bk.png");
+    
+    // 初始化数据
+    misaka_init();
+    superman_init();
+    
+    printf("第二天：数据管理系统已初始化\n");
+}
+
+// 绘制数据测试界面
+void draw_data_test() {
+    putimage(0, 0, &img_bk);
+    
+    settextcolor(WHITE);
+    settextstyle(36, 0, "微软雅黑");
+    outtextxy(300, 100, "数据管理测试");
+    
+    settextstyle(20, 0, "宋体");
+    outtextxy(200, 200, "已创建的御坂妹妹：");
+    
+    // 显示前5个御坂妹妹
+    for (int i = 0; i < 5 && i < misaka_count; i++) {
+        char info[100];
+        sprintf(info, "%s - LV.%d - %s", 
+                misaka[i].name, 
+                misaka[i].level,
+                misaka[i].status);
+        outtextxy(250, 250 + i * 40, info);
+    }
+    
+    // 显示统计信息
+    char stats[100];
+    sprintf(stats, "总数：%d个御坂妹妹", misaka_count);
+    outtextxy(300, 500, stats);
+    
+    // 返回按钮
+    setfillcolor(RGB(100, 100, 200));
+    solidrectangle(400, 600, 500, 650);
+    outtextxy(420, 610, "返回");
+}
+
+// 主菜单界面
+void draw_menu_day2() {
+    putimage(0, 0, &img_bk);
+    
+    settextcolor(WHITE);
+    settextstyle(48, 0, "微软雅黑");
+    outtextxy(250, 100, "学园都市管理系统");
+    
+    settextstyle(24, 0, "宋体");
+    outtextxy(300, 250, "第二天：数据管理开发");
+    
+    // 测试按钮
+    setfillcolor(RGB(70, 130, 180));
+    solidrectangle(350, 350, 550, 400);
+    outtextxy(400, 360, "数据测试");
+    
+    // 退出按钮
+    solidrectangle(350, 450, 550, 500);
+    outtextxy(430, 460, "退出");
+}
+
+// 主循环
+int main() {
+    initgraph(900, 900);
+    init_day2();
+    
+    while (currentscene != scene_exit) {
+        BeginBatchDraw();
+        cleardevice();
+        
+        // 绘制当前场景
+        switch (currentscene) {
+            case scene_menu:
+                draw_menu_day2();
+                break;
+            case scene_data_test:
+                draw_data_test();
+                break;
+        }
+        
+        EndBatchDraw();
+        
+        // 处理消息
+        while (peekmessage(&msg, EX_MOUSE)) {
+            if (currentscene == scene_menu) {
+                if (button(350, 350, 200, 50)) {
+                    currentscene = scene_data_test;
+                }
+                if (button(350, 450, 200, 50)) {
+                    currentscene = scene_exit;
+                }
+            } else if (currentscene == scene_data_test) {
+                if (button(400, 600, 100, 50)) {
+                    currentscene = scene_menu;
+                }
+            }
+        }
+        
+        Sleep(50);
+    }
+    
+    // 退出前保存数据
+    save_to_file(misaka, misaka_count);
+    closegraph();
+    
+    printf("第二天开发完成，数据已保存\n");
+    return 0;
+}

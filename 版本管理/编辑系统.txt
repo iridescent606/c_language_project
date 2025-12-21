@@ -1,0 +1,138 @@
+edit_system.c
+
+#include <easyx.h>
+#include <stdio.h>
+#include <string.h>
+#include "data_structure.h"
+
+// 编辑相关变量
+char modify_input_buffer[20] = "";
+int modify_input_focus = 0;
+int modify_error = 0;
+
+// 绘制编辑菜单
+void draw_edit_menu_simple() {
+    settextcolor(WHITE);
+    settextstyle(36, 0, "微软雅黑");
+    outtextxy(350, 100, "编辑菜单");
+    
+    // 修改按钮
+    setfillcolor(RGB(70, 130, 180));
+    solidrectangle(300, 250, 500, 300);
+    settextcolor(WHITE);
+    outtextxy(370, 260, "修改信息");
+    
+    // 添加按钮
+    solidrectangle(300, 350, 500, 400);
+    outtextxy(370, 360, "添加新");
+    
+    // 返回按钮
+    solidrectangle(300, 450, 500, 500);
+    outtextxy(370, 460, "返回");
+}
+
+// 绘制修改界面
+void draw_modify_interface() {
+    settextcolor(WHITE);
+    settextstyle(36, 0, "微软雅黑");
+    outtextxy(300, 100, "修改御坂妹妹");
+    
+    // 输入框
+    setfillcolor(modify_input_focus ? RGB(255, 255, 240) : RGB(250, 250, 250));
+    solidrectangle(250, 200, 650, 250);
+    
+    if (strlen(modify_input_buffer) == 0 && !modify_input_focus) {
+        settextcolor(RGB(180, 180, 180));
+        outtextxy(260, 210, "请输入御坂编号 (如: 10001)");
+    } else {
+        settextcolor(BLACK);
+        outtextxy(260, 210, modify_input_buffer);
+    }
+    
+    // 确定按钮
+    setfillcolor(RGB(70, 130, 180));
+    solidrectangle(350, 300, 450, 350);
+    settextcolor(WHITE);
+    outtextxy(370, 310, "确定");
+    
+    // 错误提示
+    if (modify_error) {
+        settextcolor(RGB(220, 50, 50));
+        outtextxy(300, 400, "错误：编号不存在！");
+    }
+    
+    // 返回按钮
+    setfillcolor(RGB(200, 100, 100));
+    solidrectangle(350, 500, 450, 550);
+    settextcolor(WHITE);
+    outtextxy(370, 510, "返回");
+}
+
+// 绘制添加界面（简化版）
+void draw_add_interface() {
+    settextcolor(WHITE);
+    settextstyle(36, 0, "微软雅黑");
+    outtextxy(350, 100, "添加新御坂妹妹");
+    
+    // 自动生成的编号
+    int newNumber = 10001;
+    if (misaka_count > 0) {
+        for (int i = 0; i < misaka_count; i++) {
+            if (misaka[i].number >= newNumber) {
+                newNumber = misaka[i].number + 1;
+            }
+        }
+    }
+    
+    char info[100];
+    sprintf(info, "新编号: %05d", newNumber);
+    settextstyle(24, 0, "宋体");
+    outtextxy(300, 200, info);
+    
+    // 等级选择
+    outtextxy(300, 250, "等级:");
+    for (int i = 1; i <= 5; i++) {
+        setfillcolor(i == 1 ? RGB(70, 130, 180) : RGB(200, 200, 200));
+        solidrectangle(400 + (i-1)*60, 240, 450 + (i-1)*60, 280);
+        char level[10];
+        sprintf(level, "LV.%d", i);
+        settextcolor(WHITE);
+        outtextxy(410 + (i-1)*60, 250, level);
+    }
+    
+    // 添加按钮
+    setfillcolor(RGB(70, 180, 70));
+    solidrectangle(300, 400, 400, 450);
+    outtextxy(320, 410, "添加");
+    
+    // 返回按钮
+    setfillcolor(RGB(200, 100, 100));
+    solidrectangle(500, 400, 600, 450);
+    outtextxy(520, 410, "返回");
+}
+
+// 处理修改逻辑
+void handle_modify_logic() {
+    if (strlen(modify_input_buffer) > 0) {
+        int targetNumber = atoi(modify_input_buffer);
+        int found = -1;
+        
+        for (int i = 0; i < misaka_count; i++) {
+            if (misaka[i].number == targetNumber) {
+                found = i;
+                break;
+            }
+        }
+        
+        if (found != -1) {
+            // 找到御坂，简单修改健康度
+            misaka[found].health = 100;  // 恢复健康度
+            modify_error = 0;
+            printf("成功修改御坂 %05d 的健康度为100\n", targetNumber);
+        } else {
+            modify_error = 1;
+        }
+    }
+}
+main.c
+//完整main函数直接参考最终代码

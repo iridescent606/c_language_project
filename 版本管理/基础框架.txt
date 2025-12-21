@@ -1,0 +1,59 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <easyx.h>
+#include "systemcontrol.h"
+#include "data_structure.h"
+
+// 全局变量
+scenestate currentscene = scene_menu;
+ExMessage msg = { 0 };
+
+// 部门列表（从你的代码复制）
+const char* departments[] = {
+    "第7学区-常盘台中学",
+    "第3学区-能力开发局",
+    "第18学区-医疗研究中心",
+    "第22学区-地下实验设施",
+    "柊女子学院",
+    "雾之丘女子学院",
+    "长点上机学园",
+    "先进教育局",
+    "绝对能力进化实验设施"
+};
+
+int main() {
+    // 初始化图形窗口
+    initgraph(900, 900);
+    
+    printf("学园都市管理系统 - 第一天开发\n");
+    printf("已完成：基础数据结构定义\n");
+    
+    // 简单的主循环
+    while (currentscene != scene_exit) {
+        BeginBatchDraw();
+        cleardevice();
+        
+        // 绘制简单的启动界面
+        settextcolor(BLUE);
+        settextstyle(48, 0, "微软雅黑");
+        outtextxy(200, 200, "学园都市管理系统");
+        
+        settextstyle(24, 0, "宋体");
+        outtextxy(300, 300, "第一天：基础框架搭建");
+        outtextxy(300, 350, "按任意键继续开发...");
+        
+        EndBatchDraw();
+        
+        // 简单的退出逻辑
+        if (_kbhit()) {
+            char ch = _getch();
+            currentscene = scene_exit;
+        }
+        
+        Sleep(50);
+    }
+    
+    closegraph();
+    printf("系统退出\n");
+    return 0;
+}
